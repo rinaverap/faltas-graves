@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yo Cumplo con las Normas de la Escuela — Storybook Interactivo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes de Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            instRed: '#DC2626',
+            instRedDark: '#991B1B',
+            instBlueDark: '#0F172A',
+            instNavy: '#1E3A8A',
+            instSky: '#38BDF8',
+            instSkyLight: '#E0F2FE',
+            instGold: '#F59E0B',
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Fredoka', 'sans-serif'],
+            script: ['Great Vibes', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Estilos base y animaciones juveniles */
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #F8FAFC 45%, #FEE2E2 100%);
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .btn-pulse {
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    /* Cuadrícula de pupiletras táctil y responsiva */
+    .wordsearch-grid {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .ws-cell {
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .ws-cell.selecting {
+      background-color: #38BDF8 !important;
+      color: #0F172A !important;
+      transform: scale(1.06);
+      font-weight: 800;
+      z-index: 10;
+    }
+
+    .ws-cell.found {
+      background-color: #1E3A8A !important;
+      color: #FFFFFF !important;
+      font-weight: 800;
+    }
+
+    /* Estilos de impresión exclusivos para el Diploma horizontal */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0.4cm;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #diploma-print-area,
+      #diploma-print-area * {
+        visibility: visible !important;
+      }
+      #diploma-print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 12px !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        z-index: 99999 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- MENSAJE FLOTANTE PERSONALIZADO (SIN ALERT) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- BARRA SUPERIOR DE PROGRESO Y NAVEGACIÓN INSTITUCIONAL -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b-4 border-red-600 shadow-xl no-print">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidad del Colegio -->
+      <div class="flex items-center gap-3">
+        <!-- Insignia Vectorial Institucional -->
+        <div class="w-11 h-11 rounded-2xl bg-white p-1 shadow-md flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <path d="M32 4 L56 14 V32 C56 46 45 56 32 60 C19 56 8 46 8 32 V14 Z" fill="#DC2626" stroke="#1E3A8A" stroke-width="3"/>
+            <path d="M32 9 L51 17 V31 C51 42 42 50 32 54 C22 50 13 42 13 31 V17 Z" fill="#FFFFFF"/>
+            <path d="M13 24 H51 V34 H13 Z" fill="#1E3A8A"/>
+            <text x="32" y="31" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="sans-serif">0148</text>
+            <circle cx="32" cy="17" r="3.5" fill="#F59E0B"/>
+            <text x="32" y="45" text-anchor="middle" fill="#DC2626" font-size="7" font-weight="800" font-family="sans-serif">1° B</text>
+          </svg>
+        </div>
+        <div>
+          <p class="text-[11px] sm:text-xs font-bold tracking-wider text-sky-300 uppercase">I.E. N.º 0148 "Maestro Víctor Raúl Haya de la Torre" • UGEL 05</p>
+          <h1 class="font-display text-sm sm:text-lg font-bold leading-tight text-white">YO CUMPLO CON LAS NORMAS DE LA ESCUELA</h1>
+        </div>
+      </div>
+
+      <!-- Indicador de Progreso e Insignias -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <div class="hidden md:flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 text-xs">
+          <span class="text-sky-300 font-semibold">Protagonista:</span>
+          <span id="header-student-name" class="font-bold text-amber-300">Estudiante 1° B</span>
+        </div>
+
+        <!-- Estrellas / Insignias desbloqueables -->
+        <div class="flex items-center gap-1 bg-slate-800 px-2.5 py-1.5 rounded-full border border-slate-700" title="Insignias de capítulos">
+          <span id="badge-star-1" class="text-sm opacity-35 transition-all" title="Capítulo 1: Lector Reflexivo">⭐</span>
+          <span id="badge-star-2" class="text-sm opacity-35 transition-all" title="Capítulo 2: Experto en Convivencia y Normas">🏅</span>
+          <span id="badge-star-3" class="text-sm opacity-35 transition-all" title="Capítulo 3: Estudiante Comprometido">🛡️</span>
+          <span id="badge-star-4" class="text-sm opacity-35 transition-all" title="Capítulo Final: Diploma Obtenido">🎓</span>
+        </div>
+
+        <button onclick="goToChapter(0)" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow cursor-pointer">
+          INICIO
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de pasos del Libro Interactivo -->
+    <div class="bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-1 overflow-x-auto text-xs font-bold">
+        <button onclick="goToChapter(0)" id="nav-pill-0" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <span>🏠</span> Portada
+        </button>
+        <span class="text-slate-500">›</span>
+        <button onclick="tryNavigate(1)" id="nav-pill-1" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <span>📖</span> Cap. 1: Leo y Descubro
+        </button>
+        <span class="text-slate-500">›</span>
+        <button onclick="tryNavigate(2)" id="nav-pill-2" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <span>🔍</span> Cap. 2: Cazador de Palabras
+        </button>
+        <span class="text-slate-500">›</span>
+        <button onclick="tryNavigate(3)" id="nav-pill-3" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <span>🤝</span> Cap. 3: Mi Compromiso
+        </button>
+        <span class="text-slate-500">›</span>
+        <button onclick="tryNavigate(4)" id="nav-pill-4" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <span>🎓</span> Final y Diploma
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DE PANTALLAS -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 0: PÁGINA DE INICIO - MI IDENTIFICACIÓN                      -->
+    <!-- ===================================================================== -->
+    <section id="chapter-0" class="chapter-screen animate-pop">
+      <div class="bg-white rounded-3xl shadow-2xl border-2 border-sky-200 overflow-hidden">
+        <!-- Franja decorativa superior -->
+        <div class="bg-gradient-to-r from-red-700 via-red-600 to-blue-900 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide">
+            📚 LIBRO DIGITAL INTERACTIVO • D.S. N.º 021-2026-MINEDU (Numeral 7.3.1)
+          </span>
+          <span class="text-xs sm:text-sm font-semibold text-sky-200">
+            Docente tutora: Rina Vera Palomino
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 items-center">
+          <!-- Columna Izquierda: Ilustración SVG Juvenil de Estudiantes con Chompa Roja -->
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <div class="w-full max-w-md bg-gradient-to-b from-sky-100 via-white to-red-50 rounded-3xl p-4 border-2 border-sky-300 shadow-inner relative">
+              <!-- Etiqueta flotante -->
+              <div class="absolute -top-3 left-5 bg-amber-400 text-slate-900 font-display font-bold text-xs sm:text-sm px-4 py-1 rounded-full shadow-md border-2 border-white">
+                ⭐ PRIMERO "B" DE SECUNDARIA
+              </div>
+
+              <!-- SVG Ilustración Juvenil: Diego, Valeria y Mateo con chompa roja e insignia I.E. 0148 -->
+              <svg viewBox="0 0 460 360" class="w-full h-auto drop-shadow-md">
+                <!-- Fondo escolar estilizado -->
+                <rect x="15" y="20" width="430" height="310" rx="24" fill="#E0F2FE"/>
+                <circle cx="380" cy="70" r="36" fill="#BAE6FD"/>
+                <circle cx="75" cy="85" r="24" fill="#FECACA"/>
+                <!-- Pizarra de fondo -->
+                <rect x="55" y="48" width="350" height="145" rx="14" fill="#1E3A8A" stroke="#0F172A" stroke-width="4"/>
+                <rect x="65" y="58" width="330" height="125" rx="8" fill="#1D4ED8"/>
+                <text x="230" y="92" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800" font-family="sans-serif">I.E. N.º 0148 - SJL</text>
+                <text x="230" y="114" text-anchor="middle" fill="#FDE047" font-size="13" font-weight="700" font-family="sans-serif">"SER EL MEJOR ES LO PRIMERO"</text>
+                <line x1="115" y1="128" x2="345" y2="128" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 4"/>
+                <text x="230" y="150" text-anchor="middle" fill="#E0F2FE" font-size="11.5" font-weight="600" font-family="sans-serif">Convivencia Escolar • Primero B</text>
+
+                <!-- PERSONAJE 1 (IZQUIERDA): DIEGO -->
+                <g transform="translate(55, 135)">
+                  <path d="M22 115 C22 92, 98 92, 98 115 L106 195 H14 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.5"/>
+                  <polygon points="45,96 60,126 75,96" fill="#FFFFFF"/>
+                  <polyline points="43,96 60,129 77,96" fill="none" stroke="#1E3A8A" stroke-width="3.5"/>
+                  <polygon points="57,104 63,104 65,123 60,128 55,123" fill="#0F172A"/>
+                  <!-- Insignia I.E. 0148 -->
+                  <path d="M74 122 L87 126 V135 C87 141 81 145 74 147 C67 145 61 141 61 135 V126 Z" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+                  <text x="74" y="137" text-anchor="middle" fill="#DC2626" font-size="6.5" font-weight="900">0148</text>
+                  <rect x="52" y="78" width="16" height="20" rx="6" fill="#F1C29B"/>
+                  <ellipse cx="60" cy="56" rx="24" ry="27" fill="#F5CBA7" stroke="#8D5524" stroke-width="1.5"/>
+                  <path d="M35 52 C34 26, 86 24, 85 52 C81 39, 68 35, 56 38 C46 40, 39 45, 35 52 Z" fill="#1E293B"/>
+                  <circle cx="51" cy="56" r="2.8" fill="#0F172A"/>
+                  <circle cx="69" cy="56" r="2.8" fill="#0F172A"/>
+                  <path d="M46 50 Q51 47 55 50" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M65 50 Q69 47 74 50" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M52 67 Q60 74 68 67" fill="none" stroke="#991B1B" stroke-width="2.3" stroke-linecap="round"/>
+                </g>
+
+                <!-- PERSONAJE 2 (CENTRO): VALERIA -->
+                <g transform="translate(168, 122)">
+                  <path d="M32 50 C25 85, 25 125, 35 145 H89 C99 125, 99 85, 92 50 Z" fill="#0F172A"/>
+                  <path d="M20 122 C20 98, 104 98, 104 122 L112 208 H12 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.5"/>
+                  <polygon points="46,102 62,134 78,102" fill="#FFFFFF"/>
+                  <polyline points="44,102 62,137 80,102" fill="none" stroke="#1E3A8A" stroke-width="3.5"/>
+                  <polygon points="59,110 65,110 67,131 62,136 57,131" fill="#1E3A8A"/>
+                  <!-- Insignia I.E. 0148 -->
+                  <path d="M78 130 L92 134 V144 C92 150 85 155 78 157 C71 155 64 150 64 144 V134 Z" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+                  <text x="78" y="146" text-anchor="middle" fill="#DC2626" font-size="7" font-weight="900">0148</text>
+                  <rect x="54" y="82" width="16" height="22" rx="6" fill="#E8B48A"/>
+                  <ellipse cx="62" cy="58" rx="25" ry="28" fill="#F3C19D" stroke="#8D5524" stroke-width="1.5"/>
+                  <path d="M36 55 C37 26, 87 26, 88 55 C79 42, 67 42, 58 47 C49 42, 41 46, 36 55 Z" fill="#0F172A"/>
+                  <rect x="43" y="52" width="15" height="11" rx="3" fill="none" stroke="#1E3A8A" stroke-width="2"/>
+                  <rect x="66" y="52" width="15" height="11" rx="3" fill="none" stroke="#1E3A8A" stroke-width="2"/>
+                  <line x1="58" y1="57" x2="66" y2="57" stroke="#1E3A8A" stroke-width="2"/>
+                  <circle cx="50.5" cy="57.5" r="2.5" fill="#0F172A"/>
+                  <circle cx="73.5" cy="57.5" r="2.5" fill="#0F172A"/>
+                  <path d="M53 70 Q62 78 71 70" fill="none" stroke="#991B1B" stroke-width="2.4" stroke-linecap="round"/>
+                  <rect x="28" y="156" width="68" height="44" rx="6" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/>
+                  <text x="62" y="182" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="800">NORMAS 1°B</text>
+                </g>
+
+                <!-- PERSONAJE 3 (DERECHA): MATEO -->
+                <g transform="translate(285, 135)">
+                  <path d="M22 115 C22 92, 98 92, 98 115 L106 195 H14 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.5"/>
+                  <polygon points="45,96 60,126 75,96" fill="#FFFFFF"/>
+                  <polyline points="43,96 60,129 77,96" fill="none" stroke="#1E3A8A" stroke-width="3.5"/>
+                  <polygon points="57,104 63,104 65,123 60,128 55,123" fill="#0F172A"/>
+                  <!-- Insignia I.E. 0148 -->
+                  <path d="M74 122 L87 126 V135 C87 141 81 145 74 147 C67 145 61 141 61 135 V126 Z" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+                  <text x="74" y="137" text-anchor="middle" fill="#DC2626" font-size="6.5" font-weight="900">0148</text>
+                  <rect x="52" y="78" width="16" height="20" rx="6" fill="#DDA77B"/>
+                  <ellipse cx="60" cy="56" rx="24" ry="27" fill="#E5B289" stroke="#7C4A21" stroke-width="1.5"/>
+                  <path d="M35 50 C34 22, 87 22, 85 50 C78 36, 63 34, 48 39 C41 41, 37 45, 35 50 Z" fill="#0F172A"/>
+                  <circle cx="51" cy="56" r="2.8" fill="#0F172A"/>
+                  <circle cx="69" cy="56" r="2.8" fill="#0F172A"/>
+                  <path d="M52 67 Q60 75 68 67" fill="none" stroke="#991B1B" stroke-width="2.3" stroke-linecap="round"/>
+                </g>
+
+                <!-- Estrellas decorativas -->
+                <polygon points="48,42 51,50 59,50 53,55 55,63 48,58 41,63 43,55 37,50 45,50" fill="#F59E0B"/>
+                <polygon points="415,125 417,131 423,131 418,135 420,141 415,137 410,141 412,135 407,131 413,131" fill="#F59E0B"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Título, Bienvenida y Formulario de Identificación -->
+          <div class="lg:col-span-6 space-y-5">
+            <div>
+              <span class="inline-block bg-sky-100 text-blue-900 font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl border border-sky-300 mb-2">
+                PÁGINA DE INICIO: MI IDENTIFICACIÓN
+              </span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+                YO CUMPLO CON LAS <span class="text-red-600">NORMAS DE LA ESCUELA</span>
+              </h2>
+              <p class="mt-2 text-base sm:text-lg font-semibold text-blue-900">
+                Mis decisiones tienen consecuencias: aprendo a evitar las faltas graves.
+              </p>
+            </div>
+
+            <!-- Globo / Tarjeta de Bienvenida -->
+            <div class="bg-gradient-to-r from-sky-50 to-blue-50 border-l-4 border-sky-500 rounded-2xl p-4 sm:p-5 shadow-sm relative">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl sm:text-3xl shrink-0">💬</span>
+                <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
+                  "¡Hola! Hoy serás protagonista de una aventura. Tendrás que leer, descubrir palabras, responder preguntas y demostrar que sabes tomar buenas decisiones. <strong>¡Al finalizar recibirás tu diploma!</strong>"
+                </p>
+              </div>
+            </div>
+
+            <!-- Formulario de Identificación -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-4 shadow-inner">
+              <div>
+                <label for="student-name-input" class="block text-xs sm:text-sm font-extrabold text-slate-800 uppercase tracking-wider mb-1.5">
+                  ✏️ NOMBRE DEL ESTUDIANTE (Escribe tus nombres y apellidos):
+                </label>
+                <input
+                  type="text"
+                  id="student-name-input"
+                  placeholder="Ejemplo: Valeria Sofía Quispe Rojas"
+                  maxlength="55"
+                  class="w-full px-4 py-3.5 rounded-xl border-2 border-sky-400 bg-white text-slate-900 font-bold text-base sm:text-lg focus:outline-none focus:ring-4 focus:ring-sky-200 focus:border-red-600 transition"
+                />
+                <p id="name-error-msg" class="hidden mt-1.5 text-xs sm:text-sm font-bold text-red-600">
+                  ⚠️ ¡Por favor escribe tu nombre completo para personalizar tu aventura y tu diploma!
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5">
+                  <span class="block text-[11px] font-bold text-slate-500 uppercase">GRADO Y SECCIÓN:</span>
+                  <span class="font-extrabold text-blue-900 text-sm sm:text-base">PRIMERO B DE SECUNDARIA</span>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5">
+                  <span class="block text-[11px] font-bold text-slate-500 uppercase">DOCENTE TUTORA:</span>
+                  <span class="font-extrabold text-red-700 text-sm sm:text-base">Rina Vera Palomino</span>
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5">
+                <span class="block text-[11px] font-bold text-slate-500 uppercase">INSTITUCIÓN EDUCATIVA:</span>
+                <span class="font-extrabold text-slate-900 text-xs sm:text-sm">I.E. N.º 0148 “MAESTRO VÍCTOR RAÚL HAYA DE LA TORRE”</span>
+              </div>
+            </div>
+
+            <!-- Botón Principal COMENZAR MI AVENTURA -->
+            <button
+              onclick="startAdventure()"
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-red-600 via-red-600 to-blue-900 hover:from-red-700 hover:to-blue-950 text-white font-display font-bold text-lg sm:text-xl tracking-wide shadow-xl transform hover:-translate-y-0.5 transition flex items-center justify-center gap-3 btn-pulse cursor-pointer"
+            >
+              <span>🚀 COMENZAR MI AVENTURA</span>
+              <span class="text-2xl">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CAPÍTULO 1: LEO Y DESCUBRO (Una historia para aprender y reflexionar) -->
+    <!-- ===================================================================== -->
+    <section id="chapter-1" class="chapter-screen hidden animate-pop space-y-6">
+      <!-- Encabezado del Capítulo 1 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-sky-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4 mb-6">
+          <div>
+            <span class="inline-block bg-red-100 text-red-700 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-1">
+              CAPÍTULO 1: LEO Y DESCUBRO
+            </span>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
+              Una historia para aprender y reflexionar
+            </h2>
+          </div>
+          <div class="bg-sky-100 border border-sky-300 px-4 py-2 rounded-2xl text-right">
+            <span class="block text-xs font-bold text-blue-900 uppercase">Lectura Central</span>
+            <span class="font-display font-bold text-base sm:text-lg text-red-600">"UN MENSAJE ANTES DE COMPARTIR"</span>
+          </div>
+        </div>
+
+        <!-- Ilustración SVG de Estudiantes de Primero B conversando en el salón -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-8">
+          <div class="lg:col-span-5">
+            <div class="bg-gradient-to-br from-sky-50 to-blue-100 rounded-3xl p-4 border-2 border-sky-300 shadow-md">
+              <svg viewBox="0 0 420 290" class="w-full h-auto">
+                <rect x="10" y="10" width="400" height="270" rx="20" fill="#F0F9FF"/>
+                <rect x="28" y="28" width="110" height="85" rx="10" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/>
+                <line x1="83" y1="28" x2="83" y2="113" stroke="#0284C7" stroke-width="2.5"/>
+                <line x1="28" y1="70" x2="138" y2="70" stroke="#0284C7" stroke-width="2.5"/>
+                <rect x="165" y="28" width="225" height="65" rx="12" fill="#1E3A8A"/>
+                <text x="277" y="55" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">AULA: PRIMERO "B"</text>
+                <text x="277" y="75" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="700">Piensa antes de compartir 💬</text>
+
+                <!-- Mateo con celular dudando (Izquierda) -->
+                <g transform="translate(45, 115)">
+                  <path d="M18 95 C18 76, 82 76, 82 95 L88 162 H12 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2"/>
+                  <polygon points="38,79 50,104 62,79" fill="#FFFFFF"/>
+                  <polyline points="36,79 50,107 64,79" fill="none" stroke="#1E3A8A" stroke-width="3"/>
+                  <text x="64" y="114" fill="#FFFFFF" font-size="6.5" font-weight="900">0148</text>
+                  <ellipse cx="50" cy="48" rx="20" ry="23" fill="#E5B289" stroke="#7C4A21" stroke-width="1.5"/>
+                  <path d="M29 44 C28 20, 72 20, 71 44 C64 32, 48 31, 29 44 Z" fill="#0F172A"/>
+                  <circle cx="43" cy="48" r="2.3" fill="#0F172A"/>
+                  <circle cx="57" cy="48" r="2.3" fill="#0F172A"/>
+                  <path d="M44 59 Q50 56 56 59" fill="none" stroke="#7F1D1D" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="74" y="102" width="18" height="30" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                </g>
+
+                <!-- Valeria aconsejando con respeto (Centro) -->
+                <g transform="translate(160, 110)">
+                  <path d="M25 45 C20 75, 20 110, 28 125 H74 C82 110, 82 75, 77 45 Z" fill="#0F172A"/>
+                  <path d="M16 98 C16 78, 86 78, 86 98 L92 167 H10 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2"/>
+                  <polygon points="39,81 51,106 63,81" fill="#FFFFFF"/>
+                  <polyline points="37,81 51,109 65,81" fill="none" stroke="#1E3A8A" stroke-width="3"/>
+                  <text x="66" y="116" fill="#FFFFFF" font-size="6.5" font-weight="900">0148</text>
+                  <ellipse cx="51" cy="49" rx="21" ry="24" fill="#F3C19D" stroke="#8D5524" stroke-width="1.5"/>
+                  <path d="M29 47 C30 22, 72 22, 73 47 C64 36, 48 36, 29 47 Z" fill="#0F172A"/>
+                  <circle cx="44" cy="49" r="2.4" fill="#0F172A"/>
+                  <circle cx="58" cy="49" r="2.4" fill="#0F172A"/>
+                  <path d="M44 60 Q51 66 58 60" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- Diego dialogando (Derecha) -->
+                <g transform="translate(275, 115)">
+                  <path d="M18 95 C18 76, 82 76, 82 95 L88 162 H12 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2"/>
+                  <polygon points="38,79 50,104 62,79" fill="#FFFFFF"/>
+                  <polyline points="36,79 50,107 64,79" fill="none" stroke="#1E3A8A" stroke-width="3"/>
+                  <text x="64" y="114" fill="#FFFFFF" font-size="6.5" font-weight="900">0148</text>
+                  <ellipse cx="50" cy="48" rx="20" ry="23" fill="#F5CBA7" stroke="#8D5524" stroke-width="1.5"/>
+                  <path d="M29 44 C28 21, 72 21, 71 44 C62 33, 46 33, 29 44 Z" fill="#1E293B"/>
+                  <circle cx="43" cy="48" r="2.3" fill="#0F172A"/>
+                  <circle cx="57" cy="48" r="2.3" fill="#0F172A"/>
+                  <path d="M43 59 Q50 65 57 59" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- Globo de diálogo -->
+                <rect x="115" y="96" width="190" height="26" rx="13" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+                <text x="210" y="113" text-anchor="middle" fill="#1E3A8A" font-size="10.5" font-weight="800">"¡Hablemos con respeto, Mateo!"</text>
+              </svg>
+              <p class="text-center text-xs font-bold text-slate-600 mt-2">
+                Estudiantes de Primero B dialogando en el salón de clases (I.E. N.º 0148)
+              </p>
+            </div>
+          </div>
+
+          <!-- Fragmentos cortos de la lectura con palabras clave en NEGRITA -->
+          <div class="lg:col-span-7 space-y-3.5 text-base sm:text-[17px] leading-relaxed text-slate-800">
+            <div class="p-4 rounded-2xl bg-sky-50/80 border-l-4 border-red-600 shadow-sm">
+              <span class="inline-block text-xs font-extrabold text-red-700 uppercase mb-1">Párrafo 1</span>
+              <p>
+                En Primero B, los estudiantes estaban preparando un trabajo en equipo. Durante el recreo, Mateo se molestó con Diego por una diferencia de opinión. En lugar de conversar, Mateo escribió un <strong class="text-red-700 bg-red-100 px-1 rounded">MENSAJE OFENSIVO</strong> sobre su compañero y quiso compartirlo en un grupo del aula. Una amiga le recordó que <strong class="text-red-700 bg-red-100 px-1 rounded">HUMILLAR A ALGUIEN</strong> o divulgar su <strong class="text-red-700 bg-red-100 px-1 rounded">INFORMACIÓN PRIVADA</strong> puede afectar su dignidad y constituir una falta grave.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border-l-4 border-sky-500 shadow-sm">
+              <span class="inline-block text-xs font-extrabold text-blue-900 uppercase mb-1">Párrafo 2</span>
+              <p>
+                Al día siguiente, otro estudiante utilizó su <strong class="text-blue-900 bg-sky-100 px-1 rounded">CELULAR</strong> durante la clase para ver contenidos que no tenían relación con la actividad, sin autorización del docente. Mientras tanto, unos compañeros encontraron una carpeta del aula <strong class="text-blue-900 bg-sky-100 px-1 rounded">DETERIORADA</strong> porque alguien había escrito y pegado papeles sobre ella.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-sky-50/80 border-l-4 border-blue-900 shadow-sm">
+              <span class="inline-block text-xs font-extrabold text-blue-900 uppercase mb-1">Párrafo 3</span>
+              <p>
+                La tutora explicó que el uso indebido de dispositivos y el daño a los <strong class="text-blue-900 bg-sky-100 px-1 rounded">BIENES DEL COLEGIO</strong> también están considerados en el <strong class="text-red-700 bg-red-100 px-1 rounded">D.S. N.º 021-2026-MINEDU</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Segunda parte de la lectura (Párrafos 4, 5 y 6) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-base leading-relaxed text-slate-800 mb-8">
+          <div class="p-4 rounded-2xl bg-amber-50/80 border-2 border-amber-200 shadow-sm">
+            <span class="inline-block text-xs font-extrabold text-amber-800 uppercase mb-1">Párrafo 4</span>
+            <p>
+              En la conversación, la tutora explicó otros ejemplos: realizar <strong class="text-red-700">EMPUJONES O FORCEJEOS</strong> sin causar lesión, presentar un <strong class="text-red-700">JUSTIFICATIVO FALSO</strong>, acumular más de tres <strong class="text-red-700">TARDANZAS INJUSTIFICADAS</strong> en el bimestre pese a la comunicación previa, o reincidir en <strong class="text-red-700">TRES O MÁS FALTAS LEVES</strong> registradas e informadas durante el año escolar.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50/80 border-2 border-emerald-200 shadow-sm">
+            <span class="inline-block text-xs font-extrabold text-emerald-800 uppercase mb-1">Párrafo 5</span>
+            <p>
+              Mateo pensó antes de compartir el mensaje, lo borró y decidió conversar con Diego con respeto. Los demás estudiantes acordaron <strong class="text-emerald-900">CUIDAR LOS MATERIALES</strong>, utilizar los dispositivos solamente cuando exista autorización y acudir a un adulto de confianza si observan una situación que afecta a alguien.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-blue-50/90 border-2 border-blue-200 shadow-sm">
+            <span class="inline-block text-xs font-extrabold text-blue-900 uppercase mb-1">Párrafo 6</span>
+            <p>
+              Comprendieron que una falta grave no es una broma sin importancia: puede perjudicar a una persona, al aprendizaje o a toda la comunidad educativa. También aprendieron que siempre es posible <strong class="text-blue-900">DETENERSE, PEDIR ORIENTACIÓN Y ELEGIR UNA CONDUCTA RESPONSABLE</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- GLOSARIO DE PALABRAS CLAVE: GUÍA DE LECTURA + RECUADROS EN ESPAÑOL -->
+        <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg">
+          <div class="flex flex-col md:flex-row items-center gap-5">
+            <!-- Personaje Guía de Lectura (Profesora Rina) -->
+            <div class="flex items-center gap-4 md:w-5/12 bg-white/10 rounded-2xl p-4 border border-white/15">
+              <div class="w-20 h-20 shrink-0 rounded-2xl bg-sky-200 p-1 border-2 border-amber-400">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <circle cx="50" cy="50" r="46" fill="#E0F2FE"/>
+                  <path d="M20 95 C20 75, 80 75, 80 95 Z" fill="#1E3A8A"/>
+                  <polygon points="42,76 50,92 58,76" fill="#DC2626"/>
+                  <ellipse cx="50" cy="46" rx="18" ry="20" fill="#F3C19D"/>
+                  <path d="M31 44 C31 22, 69 22, 69 44 C64 33, 36 33, 31 44 Z" fill="#334155"/>
+                  <rect x="36" y="42" width="11" height="8" rx="2" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+                  <rect x="53" y="42" width="11" height="8" rx="2" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+                  <line x1="47" y1="46" x2="53" y2="46" stroke="#0F172A" stroke-width="1.8"/>
+                  <circle cx="41.5" cy="46" r="2" fill="#0F172A"/>
+                  <circle cx="58.5" cy="46" r="2" fill="#0F172A"/>
+                  <path d="M43 56 Q50 62 57 56" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <span class="inline-block bg-amber-400 text-slate-950 font-extrabold text-xs px-2.5 py-0.5 rounded-full mb-1">
+                  👩‍🏫 GUÍA DE LECTURA (Prof. Rina)
+                </span>
+                <p class="text-xs sm:text-sm text-sky-100 leading-snug">
+                  "¡No te preocupes! Las palabras en negrita te ayudarán a encontrar las respuestas. Lee con atención y vuelve al texto cuando lo necesites."
+                </p>
+              </div>
+            </div>
+
+            <!-- Recuadros de Glosario en Español -->
+            <div class="md:w-7/12">
+              <h3 class="font-display text-base sm:text-lg font-bold text-amber-300 mb-2.5 flex items-center gap-2">
+                <span>📘</span> GLOSARIO DE PALABRAS CLAVE
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                <div class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-xl border border-sky-400/30">
+                  <strong class="text-sky-300">Mensaje ofensivo:</strong> expresión que falta el respeto, burla o hiere la dignidad de otra persona.
+                </div>
+                <div class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-xl border border-sky-400/30">
+                  <strong class="text-sky-300">Privacidad:</strong> derecho a que nuestra información personal e intimidad sean respetadas.
+                </div>
+                <div class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-xl border border-sky-400/30">
+                  <strong class="text-sky-300">Celular:</strong> dispositivo móvil que solo puede usarse en clase con autorización del docente.
+                </div>
+                <div class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-xl border border-sky-400/30">
+                  <strong class="text-sky-300">Bienes del colegio:</strong> carpetas, pizarras, paredes, libros y materiales de toda la comunidad educativa.
+                </div>
+                <div class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-xl border border-sky-400/30">
+                  <strong class="text-sky-300">Respeto:</strong> trato amable y considerado hacia los demás, incluso cuando pensamos diferente.
+                </div>
+                <div class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-xl border border-sky-400/30">
+                  <strong class="text-sky-300">Responsabilidad:</strong> asumir las consecuencias de nuestros actos y tomar decisiones conscientes.
+                </div>
+                <div class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-xl border border-amber-400/40 sm:col-span-2">
+                  <strong class="text-amber-300">Falta grave:</strong> conducta establecida en la norma que afecta la convivencia, los bienes o la dignidad de las personas.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPRENSIÓN LECTORA (3 SECCIONES INTERACTIVAS EN ESPAÑOL) -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-sky-200 space-y-8">
+        <div class="border-b-2 border-slate-100 pb-4">
+          <span class="inline-block bg-blue-100 text-blue-900 font-extrabold text-xs px-3 py-1 rounded-full uppercase mb-1">
+            ACTIVIDAD INTERACTIVA
+          </span>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            COMPRENSIÓN LECTORA
+          </h3>
+          <p class="text-sm sm:text-base text-slate-600">
+            Responde las tres secciones. Si necesitas orientación, abre la pista debajo de cada pregunta.
+          </p>
+        </div>
+
+        <!-- A. COMPRENSIÓN LITERAL -->
+        <div class="space-y-4">
+          <h4 class="font-display text-xl font-bold text-red-700 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-red-600 text-white flex items-center justify-center text-sm">A</span>
+            COMPRENSIÓN LITERAL
+          </h4>
+          <div id="literal-questions-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- B. COMPRENSIÓN INFERENCIAL -->
+        <div class="space-y-4 pt-4 border-t border-slate-200">
+          <h4 class="font-display text-xl font-bold text-blue-900 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-blue-900 text-white flex items-center justify-center text-sm">B</span>
+            COMPRENSIÓN INFERENCIAL
+          </h4>
+          <div id="inferential-questions-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- C. REFLEXIÓN PERSONAL -->
+        <div class="space-y-4 pt-4 border-t border-slate-200">
+          <h4 class="font-display text-xl font-bold text-emerald-800 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm">C</span>
+            REFLEXIÓN PERSONAL
+          </h4>
+          <p class="text-sm text-slate-600">
+            Escribe tu opinión personal con respeto. Aquí valoramos tu reflexión y criterio propio.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Reflexión 1 -->
+            <div class="bg-emerald-50/60 border-2 border-emerald-200 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+              <div>
+                <p class="font-bold text-slate-900 text-sm sm:text-base mb-2">
+                  1. Si recibes un mensaje que humilla a un compañero, ¿qué decisión responsable puedes tomar?
+                </p>
+                <textarea id="refl-1" rows="3" placeholder="Escribe tu respuesta aquí..." class="w-full p-3 rounded-xl border border-emerald-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+              </div>
+              <div>
+                <button onclick="checkReflection(1)" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                  ✨ Guardar mi reflexión
+                </button>
+                <div id="refl-fb-1" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-emerald-300 text-xs text-emerald-900 font-medium"></div>
+              </div>
+            </div>
+
+            <!-- Reflexión 2 -->
+            <div class="bg-emerald-50/60 border-2 border-emerald-200 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+              <div>
+                <p class="font-bold text-slate-900 text-sm sm:text-base mb-2">
+                  2. Si ves a alguien dañando los materiales o carpetas del colegio, ¿qué deberías hacer?
+                </p>
+                <textarea id="refl-2" rows="3" placeholder="Escribe tu respuesta aquí..." class="w-full p-3 rounded-xl border border-emerald-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+              </div>
+              <div>
+                <button onclick="checkReflection(2)" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                  ✨ Guardar mi reflexión
+                </button>
+                <div id="refl-fb-2" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-emerald-300 text-xs text-emerald-900 font-medium"></div>
+              </div>
+            </div>
+
+            <!-- Reflexión 3 -->
+            <div class="bg-emerald-50/60 border-2 border-emerald-200 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+              <div>
+                <p class="font-bold text-slate-900 text-sm sm:text-base mb-2">
+                  3. ¿Por qué es importante reconocer nuestros errores y mejorar nuestro comportamiento?
+                </p>
+                <textarea id="refl-3" rows="3" placeholder="Escribe tu respuesta aquí..." class="w-full p-3 rounded-xl border border-emerald-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+              </div>
+              <div>
+                <button onclick="checkReflection(3)" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                  ✨ Guardar mi reflexión
+                </button>
+                <div id="refl-fb-3" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-emerald-300 text-xs text-emerald-900 font-medium"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BANNER CELEBRATORIO DE FIN DE CAPÍTULO 1 -->
+        <div id="ch1-complete-banner" class="hidden animate-pop bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-4 border-white rounded-3xl p-6 text-center shadow-xl">
+          <div class="text-4xl mb-2">🌟⭐🌟</div>
+          <span class="inline-block bg-blue-900 text-white font-extrabold text-xs px-3 py-1 rounded-full uppercase mb-1">
+            INSIGNIA DESBLOQUEADA: LECTOR REFLEXIVO
+          </span>
+          <h4 class="font-display text-2xl sm:text-3xl font-bold text-slate-950">¡EXCELENTE TRABAJO!</h4>
+          <p class="text-base sm:text-lg font-bold text-slate-900 mt-1">
+            "Has aprendido que nuestras decisiones pueden afectar a los demás. Siempre podemos elegir actuar con respeto."
+          </p>
+        </div>
+
+        <!-- Botones de Navegación del Capítulo 1 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <button onclick="goToChapter(0)" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm sm:text-base transition cursor-pointer">
+            ← REGRESAR
+          </button>
+          <button onclick="completeChapter1AndNext()" class="px-6 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-display font-bold text-base sm:text-lg shadow-lg transition cursor-pointer">
+            CONTINUAR AL CAPÍTULO 2 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CAPÍTULO 2: CAZADOR DE PALABRAS (Pupiletras + Opción Múltiple)        -->
+    <!-- ===================================================================== -->
+    <section id="chapter-2" class="chapter-screen hidden animate-pop space-y-6">
+      <!-- PUPILETRAS INTERACTIVO 16x16 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-sky-200">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-100 pb-5 mb-6">
+          <div class="flex items-center gap-4">
+            <!-- Ilustración SVG Detective Escolar con lupa e insignia -->
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sky-100 border-2 border-blue-900 p-1.5 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="46" fill="#E0F2FE"/>
+                <path d="M22 95 C22 76, 78 76, 78 95 Z" fill="#DC2626"/>
+                <polygon points="42,78 50,92 58,78" fill="#FFFFFF"/>
+                <ellipse cx="50" cy="48" rx="18" ry="20" fill="#F3C19D"/>
+                <path d="M31 44 C31 22, 69 22, 69 44 C61 33, 39 33, 31 44 Z" fill="#0F172A"/>
+                <circle cx="44" cy="48" r="2.2" fill="#0F172A"/>
+                <circle cx="56" cy="48" r="2.2" fill="#0F172A"/>
+                <path d="M44 58 Q50 63 56 58" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
+                <!-- Lupa gigante -->
+                <circle cx="72" cy="64" r="14" fill="#BAE6FD" stroke="#1E3A8A" stroke-width="3.5"/>
+                <line x1="82" y1="74" x2="93" y2="86" stroke="#0F172A" stroke-width="5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <span class="inline-block bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase mb-1">
+                CAPÍTULO 2: CAZADOR DE PALABRAS • El desafío de las palabras escondidas
+              </span>
+              <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
+                🔍 ¡ENCUENTRA LAS PALABRAS ESCONDIDAS!
+              </h2>
+              <p class="text-sm sm:text-base text-slate-600 mt-1">
+                "Encuentra las 10 palabras relacionadas con las faltas graves y la buena convivencia. ¡Cuidado! Las palabras pueden estar en <strong>horizontal, vertical, diagonal y también al revés</strong>."
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="ws-counter-badge" class="bg-blue-900 text-white font-display font-bold px-4 py-2 rounded-2xl text-sm sm:text-base shadow">
+              Encontradas: 0 / 10
+            </span>
+            <button onclick="resetWordSearchBoard()" class="px-3.5 py-2 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer" title="Reiniciar el tablero del pupiletras">
+              🔄 Reiniciar tablero
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenedor del Pupiletras + Lista de 10 Palabras -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Cuadrícula 16x16 -->
+          <div class="lg:col-span-8 flex flex-col items-center">
+            <p class="text-xs font-bold text-blue-900 bg-sky-100 px-3 py-1.5 rounded-xl mb-3 text-center">
+              🖱️ / 📱 Arrastra desde la primera letra hasta la última (o toca la primera y luego la última letra).
+            </p>
+            <div class="w-full overflow-x-auto flex justify-center pb-2">
+              <div id="wordsearch-board" class="wordsearch-grid inline-grid gap-0.5 sm:gap-1 bg-slate-300 p-1.5 sm:p-2 rounded-2xl border-4 border-blue-900 shadow-lg" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+                <!-- Celdas generadas por JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de 10 Palabras a Buscar -->
+          <div class="lg:col-span-4 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5">
+            <h3 class="font-display text-lg font-bold text-blue-900 mb-3 flex items-center justify-between">
+              <span>📋 LISTA DE PALABRAS</span>
+              <span class="text-xs font-sans font-bold text-slate-500">10 palabras</span>
+            </h3>
+            <ul id="wordsearch-word-list" class="grid grid-cols-2 lg:grid-cols-1 gap-2 text-xs sm:text-sm font-extrabold">
+              <!-- Palabras renderizadas por JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUESTIONARIO DE OPCIÓN MÚLTIPLE – ELIGE LA RESPUESTA CORRECTA (6 PREGUNTAS) -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-sky-200 space-y-6">
+        <div class="border-b-2 border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block bg-red-100 text-red-700 font-extrabold text-xs px-3 py-1 rounded-full uppercase mb-1">
+              DESAFÍO DE CONOCIMIENTO • D.S. N.º 021-2026-MINEDU
+            </span>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              CUESTIONARIO DE OPCIÓN MÚLTIPLE – ELIGE LA RESPUESTA CORRECTA
+            </h3>
+            <p class="text-sm text-slate-600">
+              Selecciona la alternativa correcta en cada pregunta. Recibirás retroalimentación inmediata.
+            </p>
+          </div>
+          <span id="mc-score-badge" class="bg-sky-100 text-blue-900 font-extrabold px-4 py-2 rounded-2xl text-sm border border-sky-300">
+            Respondidas: 0 / 6
+          </span>
+        </div>
+
+        <div id="mc-questions-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- 6 preguntas renderizadas por JS -->
+        </div>
+
+        <!-- INSIGNIA DESBLOQUEABLE: EXPERTO EN CONVIVENCIA Y NORMAS -->
+        <div id="ch2-badge-unlocked" class="hidden animate-pop bg-gradient-to-r from-blue-950 via-red-800 to-blue-950 text-white rounded-3xl p-6 text-center border-4 border-amber-400 shadow-2xl">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-400 text-slate-950 text-4xl shadow-lg mb-3 animate-float">
+            🏅
+          </div>
+          <p class="text-xs font-extrabold uppercase tracking-widest text-amber-300">¡INSIGNIA DESBLOQUEADA!</p>
+          <h4 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">
+            EXPERTO EN CONVIVENCIA Y NORMAS
+          </h4>
+          <p class="text-sm sm:text-base text-sky-100 mt-2 max-w-xl mx-auto">
+            ¡Felicitaciones! Has encontrado las palabras clave y demostrado que sabes identificar las faltas graves y las decisiones responsables.
+          </p>
+        </div>
+
+        <!-- Navegación Capítulo 2 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <button onclick="goToChapter(1)" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm sm:text-base transition cursor-pointer">
+            ← REGRESAR
+          </button>
+          <button onclick="completeChapter2AndNext()" class="px-6 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-display font-bold text-base sm:text-lg shadow-lg transition cursor-pointer">
+            SIGUIENTE: MI COMPROMISO →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CAPÍTULO 3: MI COMPROMISO (Ahora me toca mejorar)                     -->
+    <!-- ===================================================================== -->
+    <section id="chapter-3" class="chapter-screen hidden animate-pop space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-sky-200">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-8">
+          <!-- Ilustración SVG de Estudiantes de Primero B escribiendo compromisos -->
+          <div class="lg:col-span-5">
+            <div class="bg-gradient-to-br from-red-50 via-white to-sky-100 rounded-3xl p-4 border-2 border-red-200 shadow-md">
+              <svg viewBox="0 0 400 280" class="w-full h-auto">
+                <rect x="10" y="10" width="380" height="260" rx="20" fill="#FEF2F2"/>
+                <circle cx="330" cy="60" r="32" fill="#FEE2E2"/>
+                <rect x="35" y="25" width="330" height="50" rx="12" fill="#1E3A8A"/>
+                <text x="200" y="55" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">COMPROMISO DE PRIMERO "B" ✍️</text>
+
+                <!-- Estudiante 1 escribiendo en su cuaderno -->
+                <g transform="translate(55, 95)">
+                  <path d="M18 95 C18 76, 86 76, 86 95 L94 165 H10 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2"/>
+                  <polygon points="40,79 52,104 64,79" fill="#FFFFFF"/>
+                  <polyline points="38,79 52,107 66,79" fill="none" stroke="#1E3A8A" stroke-width="3"/>
+                  <text x="68" y="115" fill="#FFFFFF" font-size="6.5" font-weight="900">0148</text>
+                  <ellipse cx="52" cy="48" rx="21" ry="23" fill="#F3C19D" stroke="#8D5524" stroke-width="1.5"/>
+                  <path d="M30 45 C31 20, 73 20, 74 45 C65 34, 47 34, 30 45 Z" fill="#0F172A"/>
+                  <circle cx="45" cy="49" r="2.3" fill="#0F172A"/>
+                  <circle cx="59" cy="49" r="2.3" fill="#0F172A"/>
+                  <path d="M45 60 Q52 66 59 60" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="20" y="128" width="66" height="36" rx="5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+                  <line x1="53" y1="128" x2="53" y2="164" stroke="#93C5FD" stroke-width="2"/>
+                  <line x1="27" y1="138" x2="47" y2="138" stroke="#64748B" stroke-width="2"/>
+                  <line x1="27" y1="146" x2="47" y2="146" stroke="#64748B" stroke-width="2"/>
+                  <line x1="59" y1="138" x2="79" y2="138" stroke="#DC2626" stroke-width="2"/>
+                </g>
+
+                <!-- Estudiante 2 escribiendo en su cuaderno -->
+                <g transform="translate(235, 95)">
+                  <path d="M18 95 C18 76, 86 76, 86 95 L94 165 H10 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2"/>
+                  <polygon points="40,79 52,104 64,79" fill="#FFFFFF"/>
+                  <polyline points="38,79 52,107 66,79" fill="none" stroke="#1E3A8A" stroke-width="3"/>
+                  <text x="68" y="115" fill="#FFFFFF" font-size="6.5" font-weight="900">0148</text>
+                  <ellipse cx="52" cy="48" rx="21" ry="23" fill="#E5B289" stroke="#7C4A21" stroke-width="1.5"/>
+                  <path d="M30 43 C29 19, 75 19, 74 43 C64 31, 46 31, 30 43 Z" fill="#1E293B"/>
+                  <circle cx="45" cy="49" r="2.3" fill="#0F172A"/>
+                  <circle cx="59" cy="49" r="2.3" fill="#0F172A"/>
+                  <path d="M45 60 Q52 66 59 60" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="20" y="128" width="66" height="36" rx="5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+                  <line x1="53" y1="128" x2="53" y2="164" stroke="#93C5FD" stroke-width="2"/>
+                  <line x1="27" y1="138" x2="47" y2="138" stroke="#64748B" stroke-width="2"/>
+                  <line x1="27" y1="146" x2="47" y2="146" stroke="#64748B" stroke-width="2"/>
+                  <line x1="59" y1="138" x2="79" y2="138" stroke="#DC2626" stroke-width="2"/>
+                </g>
+
+                <polygon points="200,115 206,131 223,131 209,141 214,157 200,147 186,157 191,141 177,131 194,131" fill="#F59E0B"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Encabezado e Instrucción del Capítulo 3 -->
+          <div class="lg:col-span-7 space-y-3">
+            <span class="inline-block bg-red-100 text-red-700 font-extrabold text-xs px-3 py-1 rounded-full uppercase">
+              CAPÍTULO 3: MI COMPROMISO • Ahora me toca mejorar
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900">
+              ¡PUEDO TOMAR MEJORES DECISIONES!
+            </h2>
+            <p class="text-base sm:text-lg font-semibold text-blue-900">
+              "Ya conoces las faltas graves. Ahora demuestra que puedes tomar decisiones responsables."
+            </p>
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-700">Marca cada compromiso que asumes hoy:</span>
+              <span id="commitment-count-badge" class="bg-blue-900 text-white font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl">
+                0 / 8 marcados
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista interactiva ME COMPROMETO A: (8 casillas) -->
+        <div class="space-y-4 mb-8">
+          <h3 class="font-display text-xl font-bold text-red-700">
+            🛡️ ME COMPROMETO A:
+          </h3>
+          <div id="commitments-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Generado por JS -->
+          </div>
+        </div>
+
+        <!-- Espacio MI COMPROMISO PERSONAL -->
+        <div class="bg-gradient-to-br from-sky-50 to-blue-50 border-2 border-sky-300 rounded-3xl p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="inline-block bg-blue-900 text-white font-extrabold text-xs px-3 py-1 rounded-full uppercase mb-1">
+              ✍️ MI COMPROMISO PERSONAL
+            </span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+              "A partir de hoy, me comprometo a..."
+            </h3>
+          </div>
+
+          <textarea
+            id="personal-commitment-text"
+            rows="4"
+            placeholder="A partir de hoy, me comprometo a... (Escribe aquí tu compromiso personal para convivir con respeto en Primero B)"
+            class="w-full p-4 rounded-2xl border-2 border-sky-400 bg-white text-slate-900 font-medium text-base focus:outline-none focus:ring-4 focus:ring-sky-200 focus:border-red-600"
+          ></textarea>
+
+          <button
+            onclick="saveMyCommitment()"
+            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-red-600 to-blue-900 hover:from-red-700 hover:to-blue-950 text-white font-display font-bold text-lg shadow-lg transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>💾 GUARDAR MI COMPROMISO</span>
+          </button>
+
+          <!-- Mensaje motivador al guardar compromiso -->
+          <div id="commitment-saved-banner" class="hidden animate-pop bg-emerald-600 text-white rounded-2xl p-5 shadow-lg border-2 border-emerald-300">
+            <div class="flex items-start gap-3">
+              <span class="text-3xl">🌟</span>
+              <div>
+                <span class="inline-block bg-white/20 text-white font-extrabold text-xs px-2.5 py-0.5 rounded-full uppercase mb-1">
+                  INSIGNIA DESBLOQUEADA: ESTUDIANTE COMPROMETIDO
+                </span>
+                <h4 class="font-display text-xl font-bold">¡Compromiso Guardado con Éxito!</h4>
+                <p class="text-sm sm:text-base font-medium text-emerald-50 mt-1">
+                  "¡Excelente! Recuerda que un compromiso se demuestra con nuestras acciones de cada día."
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegación Capítulo 3 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-200">
+          <button onclick="goToChapter(2)" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm sm:text-base transition cursor-pointer">
+            ← REGRESAR
+          </button>
+          <button onclick="completeChapter3AndNext()" class="px-6 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-display font-bold text-base sm:text-lg shadow-lg transition cursor-pointer">
+            CONTINUAR AL CAPÍTULO FINAL →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CAPÍTULO FINAL: ¡CONOZCO LAS NORMAS! + DIPLOMA FINAL PERSONALIZADO    -->
+    <!-- ===================================================================== -->
+    <section id="chapter-4" class="chapter-screen hidden animate-pop space-y-8">
+      <!-- Cuadro Informativo: Las 10 Faltas Graves del D.S. N.º 021-2026-MINEDU -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-sky-200 space-y-6 no-print">
+        <div class="border-b-2 border-slate-100 pb-4">
+          <span class="inline-block bg-blue-100 text-blue-900 font-extrabold text-xs px-3 py-1 rounded-full uppercase mb-1">
+            CAPÍTULO FINAL: ¡CONOZCO LAS NORMAS! • Conozco las faltas graves y puedo evitarlas
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
+            ¿QUÉ CONDUCTAS SON CONSIDERADAS FALTAS GRAVES?
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Numeral 7.3.1 del <strong>D.S. N.º 021-2026-MINEDU</strong> — Normas de Convivencia Escolar
+          </p>
+        </div>
+
+        <!-- Cuadrícula visual numerada del 1 al 10 -->
+        <div id="ten-rules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Generado por JS -->
+        </div>
+
+        <!-- Aclaración sobre el debido proceso y derecho a ser escuchado -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+          <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5">
+            <h3 class="font-display text-lg font-bold text-blue-950 mb-2 flex items-center gap-2">
+              <span>⚖️</span> ACLARACIÓN IMPORTANTE (Derecho a ser escuchado)
+            </h3>
+            <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+              "Las faltas graves deben ser evaluadas por la institución educativa siguiendo el procedimiento correspondiente. <strong>El estudiante tiene derecho a ser escuchado.</strong> Las medidas se determinan según las circunstancias y no son automáticas."
+            </p>
+          </div>
+
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5">
+            <h3 class="font-display text-lg font-bold text-amber-900 mb-2 flex items-center gap-2">
+              <span>🏫</span> ¿QUÉ PUEDE SUCEDER SI COMETO UNA FALTA GRAVE?
+            </h3>
+            <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+              "La Dirección evalúa cada caso, comunica a la familia y escucha la versión del estudiante. Según las circunstancias y la normativa, puede aplicarse <strong>suspensión temporal de hasta tres días hábiles</strong>. No significa que todas las faltas graves tengan automáticamente la misma medida."
+            </p>
+          </div>
+        </div>
+
+        <!-- Mensaje Formativo Destacado -->
+        <div class="bg-gradient-to-r from-blue-900 via-red-700 to-blue-900 text-white rounded-2xl p-5 text-center shadow-md">
+          <p class="font-display text-lg sm:text-2xl font-bold">
+            💙 "Las normas no existen para castigarte, sino para protegerte, ayudarte a convivir y aprender a tomar mejores decisiones." ❤️
+          </p>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- DIPLOMA FINAL PERSONALIZADO (HORIZONTAL, ELEGANTE E IMPRIMIBLE)     -->
+      <!-- =================================================================== -->
+      <div class="bg-white rounded-3xl p-4 sm:p-8 shadow-2xl border-2 border-amber-300 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+          <div>
+            <span class="inline-block bg-amber-100 text-amber-900 font-extrabold text-xs px-3 py-1 rounded-full uppercase">
+              🎉 RECONOCIMIENTO OFICIAL
+            </span>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              TU DIPLOMA PERSONALIZADO
+            </h3>
+          </div>
+
+          <!-- Opción rápida para corregir nombre si el estudiante lo desea -->
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="diploma-edit-name" class="text-xs font-bold text-slate-600">Corregir nombre:</label>
+            <input
+              type="text"
+              id="diploma-edit-name"
+              placeholder="Editar nombre en el diploma"
+              oninput="syncDiplomaName(this.value)"
+              class="px-3.5 py-2 rounded-xl border-2 border-sky-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-red-600"
+            />
+          </div>
+        </div>
+
+        <!-- CONTENEDOR VISUAL DEL DIPLOMA HORIZONTAL -->
+        <div id="diploma-print-area" class="w-full overflow-x-auto">
+          <div class="min-w-[740px] max-w-4xl mx-auto bg-gradient-to-br from-white via-sky-50/40 to-amber-50/50 p-3 sm:p-5 rounded-2xl shadow-xl border-8 border-double border-red-700 relative">
+            <!-- Marco interior celeste y dorado -->
+            <div class="border-4 border-sky-500 rounded-xl p-5 sm:p-8 relative overflow-hidden bg-white/95">
+              <!-- Esquinas decorativas doradas -->
+              <div class="absolute top-0 left-0 w-16 h-16 border-t-8 border-l-8 border-amber-400 rounded-tl-lg"></div>
+              <div class="absolute top-0 right-0 w-16 h-16 border-t-8 border-r-8 border-amber-400 rounded-tr-lg"></div>
+              <div class="absolute bottom-0 left-0 w-16 h-16 border-b-8 border-l-8 border-amber-400 rounded-bl-lg"></div>
+              <div class="absolute bottom-0 right-0 w-16 h-16 border-b-8 border-r-8 border-amber-400 rounded-br-lg"></div>
+
+              <!-- Encabezado Institucional -->
+              <div class="flex items-center justify-between gap-4 border-b-2 border-amber-300 pb-4">
+                <!-- Escudo Colegio -->
+                <div class="w-16 h-16 shrink-0">
+                  <svg viewBox="0 0 64 64" class="w-full h-full">
+                    <path d="M32 4 L56 14 V32 C56 46 45 56 32 60 C19 56 8 46 8 32 V14 Z" fill="#DC2626" stroke="#1E3A8A" stroke-width="3"/>
+                    <path d="M32 9 L51 17 V31 C51 42 42 50 32 54 C22 50 13 42 13 31 V17 Z" fill="#FFFFFF"/>
+                    <path d="M13 24 H51 V34 H13 Z" fill="#1E3A8A"/>
+                    <text x="32" y="31" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">0148</text>
+                    <circle cx="32" cy="17" r="3.5" fill="#F59E0B"/>
+                    <text x="32" y="45" text-anchor="middle" fill="#DC2626" font-size="7" font-weight="800">UGEL 05</text>
+                  </svg>
+                </div>
+
+                <div class="text-center flex-1">
+                  <p class="text-xs font-extrabold tracking-widest text-blue-900 uppercase">UGEL N.º 05 – SAN JUAN DE LURIGANCHO</p>
+                  <h4 class="font-display text-lg sm:text-xl font-bold text-red-700 tracking-wide">
+                    I.E. N.º 0148 “MAESTRO VÍCTOR RAÚL HAYA DE LA TORRE” – UGEL 05 – SJL
+                  </h4>
+                  <div class="mt-1.5 inline-block bg-gradient-to-r from-red-600 via-amber-500 to-red-600 text-white px-5 py-1 rounded-full shadow">
+                    <span class="font-display text-xl sm:text-2xl font-bold tracking-wider">
+                      🏅 DIPLOMA DE RECONOCIMIENTO 🏅
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Ilustración pequeña de estudiantes con chompa roja -->
+                <div class="w-20 h-16 shrink-0">
+                  <svg viewBox="0 0 120 90" class="w-full h-full">
+                    <rect x="4" y="4" width="112" height="82" rx="12" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+                    <path d="M16 84 C16 68, 54 68, 54 84 Z" fill="#DC2626"/>
+                    <polygon points="29,70 35,82 41,70" fill="#FFFFFF"/>
+                    <circle cx="35" cy="46" r="14" fill="#F3C19D"/>
+                    <path d="M21 44 C21 26, 49 26, 49 44 C42 36, 28 36, 21 44 Z" fill="#0F172A"/>
+                    <circle cx="31" cy="46" r="1.8" fill="#0F172A"/>
+                    <circle cx="39" cy="46" r="1.8" fill="#0F172A"/>
+                    <path d="M31 53 Q35 57 39 53" fill="none" stroke="#991B1B" stroke-width="1.8"/>
+                    <path d="M64 84 C64 68, 102 68, 102 84 Z" fill="#DC2626"/>
+                    <polygon points="77,70 83,82 89,70" fill="#FFFFFF"/>
+                    <circle cx="83" cy="46" r="14" fill="#E5B289"/>
+                    <path d="M69 43 C69 25, 97 25, 97 43 C90 35, 76 35, 69 43 Z" fill="#1E293B"/>
+                    <circle cx="79" cy="46" r="1.8" fill="#0F172A"/>
+                    <circle cx="87" cy="46" r="1.8" fill="#0F172A"/>
+                    <path d="M79 53 Q83 57 87 53" fill="none" stroke="#991B1B" stroke-width="1.8"/>
+                    <polygon points="60,12 62,18 68,18 63,22 65,28 60,24 55,28 57,22 52,18 58,18" fill="#F59E0B"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Cuerpo del Diploma -->
+              <div class="text-center py-5 space-y-3">
+                <p class="text-sm sm:text-base font-bold text-slate-600 uppercase tracking-widest">
+                  Se otorga el presente diploma a:
+                </p>
+
+                <div class="py-1 px-6 inline-block border-b-4 border-amber-400">
+                  <p id="diploma-student-name-display" class="font-script text-4xl sm:text-5xl text-blue-950 font-bold px-4">
+                    Estudiante de Primero B
+                  </p>
+                </div>
+
+                <p class="text-sm sm:text-base text-slate-800 max-w-2xl mx-auto leading-relaxed font-medium">
+                  Estudiante de <strong>Primero B de Secundaria</strong>, por haber participado satisfactoriamente en el Storybook educativo y demostrar que reconoce las faltas graves, comprende sus consecuencias y asume el compromiso de respetar las normas de convivencia escolar.
+                </p>
+
+                <div class="pt-1">
+                  <span class="inline-block bg-sky-100 border border-sky-300 text-blue-900 font-display font-bold text-sm sm:text-base px-5 py-1 rounded-full tracking-wider">
+                    ⭐ MI COLEGIO, MI RESPONSABILIDAD ⭐
+                  </span>
+                </div>
+              </div>
+
+              <!-- Pie de Firmas y Lema -->
+              <div class="grid grid-cols-3 items-end gap-4 pt-4 border-t-2 border-slate-200 text-center text-xs sm:text-sm">
+                <div>
+                  <p id="diploma-date-text" class="font-bold text-slate-800 border-b border-slate-400 pb-1 mx-4">
+                    27 de noviembre de 2026
+                  </p>
+                  <p class="text-slate-500 font-bold mt-1">Fecha</p>
+                </div>
+
+                <div class="flex flex-col items-center">
+                  <div class="bg-red-700 text-amber-300 font-display font-bold text-xs px-4 py-1.5 rounded-full border-2 border-amber-400 shadow">
+                    “SER EL MEJOR ES LO PRIMERO”
+                  </div>
+                  <span class="text-[11px] font-bold text-slate-500 mt-1">Lema Institucional</span>
+                </div>
+
+                <div>
+                  <!-- Rúbrica SVG de la docente tutora -->
+                  <svg viewBox="0 0 160 40" class="w-32 h-8 mx-auto -mb-1">
+                    <path d="M15 30 C30 8, 45 34, 58 14 C65 6, 72 32, 85 20 C98 10, 112 28, 145 16" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                  <p class="font-bold text-slate-900 border-t border-slate-400 pt-1 mx-2">
+                    Docente tutora: Rina Vera Palomino
+                  </p>
+                  <p class="text-slate-500 font-bold">Firma</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de Descarga PNG, Impresión y Navegación -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 no-print">
+          <button onclick="goToChapter(3)" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm sm:text-base transition cursor-pointer">
+            ← REGRESAR
+          </button>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="downloadDiplomaPNG()" class="px-5 py-3.5 rounded-2xl bg-blue-900 hover:bg-blue-950 text-white font-display font-bold text-sm sm:text-base shadow-lg transition cursor-pointer flex items-center gap-2">
+              <span>🖼️ GUARDAR COMO IMAGEN (PNG)</span>
+            </button>
+            <button onclick="window.print()" class="px-5 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-display font-bold text-sm sm:text-base shadow-lg transition cursor-pointer flex items-center gap-2">
+              <span>🖨️ IMPRIMIR DIPLOMA</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA INSTITUCIONAL -->
+  <footer class="bg-slate-900 text-slate-300 text-center py-4 px-4 text-xs sm:text-sm border-t-2 border-red-600 no-print">
+    <p class="font-bold text-white">
+      I.E. N.º 0148 “MAESTRO VÍCTOR RAÚL HAYA DE LA TORRE” – UGEL 05 – San Juan de Lurigancho
+    </p>
+    <p class="text-sky-300 mt-0.5">
+      Primero "B" de Secundaria • Docente tutora: Rina Vera Palomino • Lema: <em>"SER EL MEJOR ES LO PRIMERO"</em>
+    </p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA JAVASCRIPT COMPLETA E INTERACTIVA (100% EN ESPAÑOL)            -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. ESTADO GLOBAL DEL LIBRO INTERACTIVO
+    // =========================================================================
+    const state = {
+      studentName: '',
+      currentChapter: 0,
+      unlockedBadges: {
+        ch1: false,
+        ch2: false,
+        ch3: false,
+        ch4: false,
+      },
+      literalAnswered: {},
+      inferentialAnswered: {},
+      reflectionsDone: { 1: false, 2: false, 3: false },
+      foundWords: new Set(),
+      mcAnswered: {},
+      checkedCommitments: new Set(),
+      commitmentSaved: false,
+    };
+
+    // Fecha actual formateada en español
+    function getFormattedDate() {
+      const months = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+      ];
+      const now = new Date();
+      return `${now.getDate()} de ${months[now.getMonth()]} de ${now.getFullYear()}`;
+    }
+
+    // Sistema de notificaciones amigables (sin alert)
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 border-emerald-300 text-white',
+        warning: 'bg-amber-500 border-amber-200 text-slate-950',
+        error: 'bg-red-600 border-red-300 text-white',
+        info: 'bg-blue-900 border-sky-400 text-white',
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border-2 shadow-xl font-bold text-xs sm:text-sm animate-pop ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // 2. NAVEGACIÓN ENTRE CAPÍTULOS
+    // =========================================================================
+    function updateNavPills() {
+      for (let i = 0; i <= 4; i++) {
+        const pill = document.getElementById(`nav-pill-${i}`);
+        if (!pill) continue;
+        if (i === state.currentChapter) {
+          pill.className = 'nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 bg-red-600 text-white shadow cursor-pointer';
+        } else {
+          pill.className = 'nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 bg-slate-700/70 text-slate-200 hover:bg-slate-600 cursor-pointer';
+        }
+      }
+    }
+
+    function updateBadgesUI() {
+      if (state.unlockedBadges.ch1) document.getElementById('badge-star-1').classList.remove('opacity-35');
+      if (state.unlockedBadges.ch2) document.getElementById('badge-star-2').classList.remove('opacity-35');
+      if (state.unlockedBadges.ch3) document.getElementById('badge-star-3').classList.remove('opacity-35');
+      if (state.unlockedBadges.ch4) document.getElementById('badge-star-4').classList.remove('opacity-35');
+    }
+
+    function goToChapter(index) {
+      state.currentChapter = index;
+      document.querySelectorAll('.chapter-screen').forEach((sec, idx) => {
+        if (idx === index) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+      updateNavPills();
+      if (index === 4) {
+        state.unlockedBadges.ch4 = true;
+        updateBadgesUI();
+        syncDiplomaName(state.studentName);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function tryNavigate(targetChapter) {
+      if (!state.studentName.trim() && targetChapter > 0) {
+        showToast('✏️ Primero escribe tu nombre en la Portada para comenzar tu aventura.', 'warning');
+        goToChapter(0);
+        document.getElementById('student-name-input').focus();
+        return;
+      }
+      goToChapter(targetChapter);
+    }
+
+    function startAdventure() {
+      const input = document.getElementById('student-name-input');
+      const errorMsg = document.getElementById('name-error-msg');
+      const name = input.value.trim();
+
+      if (name.length < 3) {
+        errorMsg.classList.remove('hidden');
+        input.focus();
+        showToast('⚠️ Escribe tu nombre completo antes de iniciar.', 'warning');
+        return;
+      }
+
+      errorMsg.classList.add('hidden');
+      state.studentName = name;
+      document.getElementById('header-student-name').textContent = name;
+      document.getElementById('diploma-edit-name').value = name;
+      syncDiplomaName(name);
+      showToast(`🎉 ¡Bienvenido/a, ${name}! Comienza el Capítulo 1.`, 'success');
+      goToChapter(1);
+    }
+
+    // =========================================================================
+    // 3. CAPÍTULO 1: COMPRENSIÓN LECTORA (100% EN ESPAÑOL)
+    // =========================================================================
+    const literalQuestions = [
+      {
+        id: 'lit-1',
+        question: '1. ¿Qué quiso compartir Mateo sobre Diego en el grupo del aula?',
+        hint: 'Pista: Revisa el párrafo 1 (palabras resaltadas en negrita).',
+        options: [
+          'A) Una invitación para una fiesta de cumpleaños',
+          'B) Un mensaje ofensivo sobre su compañero',
+          'C) El resumen de una tarea de Ciencias',
+        ],
+        correct: 1,
+        explanation: '¡Correcto! En el párrafo 1 leemos que Mateo escribió un MENSAJE OFENSIVO sobre Diego y quiso compartirlo en un grupo del aula.',
+      },
+      {
+        id: 'lit-2',
+        question: '2. ¿Qué utilizó otro estudiante durante la clase sin autorización del docente?',
+        hint: 'Pista: Revisa el párrafo 2.',
+        options: [
+          'A) Su celular para ver contenidos ajenos a la actividad',
+          'B) Un diccionario de consulta',
+          'C) Una regla del salón',
+        ],
+        correct: 0,
+        explanation: '¡Muy bien! En el párrafo 2 otro estudiante utilizó su CELULAR sin autorización del docente para ver contenidos que no tenían relación con la clase.',
+      },
+      {
+        id: 'lit-3',
+        question: '3. ¿Qué le ocurrió a una carpeta del aula?',
+        hint: 'Pista: Revisa el párrafo 2.',
+        options: [
+          'A) Fue limpiada y ordenada por todos',
+          'B) Estaba deteriorada porque alguien había escrito y pegado papeles sobre ella',
+          'C) Fue trasladada a la biblioteca',
+        ],
+        correct: 1,
+        explanation: '¡Exacto! En el párrafo 2 encontraron una carpeta del aula DETERIORADA porque alguien había escrito y pegado papeles sobre ella.',
+      },
+    ];
+
+    const inferentialQuestions = [
+      {
+        id: 'inf-1',
+        question: '1. ¿Por qué compartir un mensaje humillante puede dañar a un compañero?',
+        hint: 'Pista: Piensa en las consecuencias emocionales y en su dignidad.',
+        options: [
+          'A) Porque afecta su dignidad, sus emociones y rompe la buena convivencia',
+          'B) Porque se gasta rápido la batería del teléfono',
+          'C) Porque nadie lee los mensajes del grupo',
+        ],
+        correct: 0,
+        explanation: '¡Excelente análisis! Humillar a alguien o divulgar información privada afecta su dignidad, autoestima y daña la convivencia escolar.',
+      },
+      {
+        id: 'inf-2',
+        question: '2. ¿Por qué usar el celular sin autorización afecta el aprendizaje en el aula?',
+        hint: 'Pista: Fíjate en las palabras importantes sobre la atención en clase.',
+        options: [
+          'A) Porque ayuda a terminar más rápido los cuadernos',
+          'B) Porque distrae al estudiante y a sus compañeros de la actividad educativa',
+          'C) Porque hace que el salón esté más silencioso',
+        ],
+        correct: 1,
+        explanation: '¡Correcto! Usar dispositivos para fines ajenos a la clase interrumpe la atención, perjudica el aprendizaje y constituye una falta grave.',
+      },
+      {
+        id: 'inf-3',
+        question: '3. ¿Qué otros ejemplos de faltas graves explicó la profesora tutora?',
+        hint: 'Pista: Recuerda lo que la tutora explicó en el párrafo 4.',
+        options: [
+          'A) Hacer preguntas y participar ordenadamente en clase',
+          'B) Empujones o forcejeos sin lesión, justificativo falso, más de tres tardanzas injustificadas o reincidir en tres o más faltas leves',
+          'C) Prestar útiles escolares a un compañero',
+        ],
+        correct: 1,
+        explanation: '¡Muy bien! En el párrafo 4 la tutora explicó los empujones o forcejeos sin lesión, el justificativo falso, más de tres tardanzas injustificadas y la reincidencia en tres o más faltas leves.',
+      },
+    ];
+
+    function renderComprehensionBlock(list, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      list.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-3';
+        card.innerHTML = `
+          <div>
+            <p class="font-bold text-slate-900 text-sm sm:text-base mb-3">${item.question}</p>
+            <div class="space-y-2" id="opts-${item.id}">
+              ${item.options
+                .map(
+                  (opt, idx) => `
+                <button
+                  onclick="answerReadingQuestion('${item.id}', ${idx}, ${item.correct}, '${containerId}')"
+                  id="btn-${item.id}-${idx}"
+                  class="w-full text-left p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer"
+                >
+                  ${opt}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button
+              onclick="document.getElementById('hint-${item.id}').classList.toggle('hidden')"
+              class="text-xs font-extrabold text-blue-800 hover:text-red-600 flex items-center gap-1 cursor-pointer"
+            >
+              <span>💡 Ver pista</span>
+            </button>
+            <p id="hint-${item.id}" class="hidden text-xs bg-amber-100 text-amber-950 px-3 py-1.5 rounded-xl font-semibold">
+              ${item.hint}
+            </p>
+            <div id="fb-${item.id}" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function answerReadingQuestion(qId, chosenIdx, correctIdx, containerId) {
+      const list = containerId === 'literal-questions-container' ? literalQuestions : inferentialQuestions;
+      const item = list.find((q) => q.id === qId);
+      const fbEl = document.getElementById(`fb-${qId}`);
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`btn-${qId}-${idx}`);
+        btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-500', 'bg-red-50');
+        if (idx === chosenIdx) {
+          if (chosenIdx === correctIdx) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+          } else {
+            btn.classList.add('border-red-500', 'bg-red-50', 'text-red-900');
+          }
+        }
+      });
+
+      fbEl.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-red-100', 'text-red-900');
+      if (chosenIdx === correctIdx) {
+        fbEl.classList.add('bg-emerald-100', 'text-emerald-900');
+        fbEl.textContent = `✅ ${item.explanation}`;
+        if (containerId === 'literal-questions-container') state.literalAnswered[qId] = true;
+        else state.inferentialAnswered[qId] = true;
+        checkChapter1Progress();
+      } else {
+        fbEl.classList.add('bg-red-100', 'text-red-900');
+        fbEl.textContent = '❌ Revisa la pista y vuelve a leer el fragmento correspondiente en la historia. ¡Tú puedes!';
+      }
+    }
+
+    function checkReflection(num) {
+      const textarea = document.getElementById(`refl-${num}`);
+      const fb = document.getElementById(`refl-fb-${num}`);
+      const text = textarea.value.trim();
+
+      if (text.length < 8) {
+        showToast('✍️ Escribe una idea un poco más completa para tu reflexión personal.', 'warning');
+        textarea.focus();
+        return;
+      }
+
+      const positiveResponses = {
+        1: '🌟 ¡Excelente reflexión! No reenviar mensajes ofensivos y avisar a un adulto protege la dignidad de nuestros compañeros.',
+        2: '🌟 ¡Muy bien pensado! Cuidar el mobiliario del colegio es cuidar nuestro propio espacio de aprendizaje.',
+        3: '🌟 ¡Gran actitud! Reconocer nuestros errores demuestra madurez, respeto y ganas de ser mejores cada día.',
+      };
+
+      fb.textContent = positiveResponses[num];
+      fb.classList.remove('hidden');
+      state.reflectionsDone[num] = true;
+      showToast('💚 ¡Reflexión personal guardada!', 'success');
+      checkChapter1Progress();
+    }
+
+    function checkChapter1Progress() {
+      const litCount = Object.keys(state.literalAnswered).length;
+      const infCount = Object.keys(state.inferentialAnswered).length;
+      const refCount = Object.values(state.reflectionsDone).filter(Boolean).length;
+
+      if (litCount === 3 && infCount === 3 && refCount === 3) {
+        document.getElementById('ch1-complete-banner').classList.remove('hidden');
+        state.unlockedBadges.ch1 = true;
+        updateBadgesUI();
+      }
+    }
+
+    function completeChapter1AndNext() {
+      state.unlockedBadges.ch1 = true;
+      updateBadgesUI();
+      goToChapter(2);
+    }
+
+    // =========================================================================
+    // 4. CAPÍTULO 2: PUPILETRAS 16x16 VERIFICADO + CUESTIONARIO
+    // =========================================================================
+    const GRID_SIZE = 16;
+    const TARGET_WORDS = [
+      'PROPIEDAD',
+      'REINCIDENCIA',
+      'CELULAR',
+      'TARDANZA',
+      'AGRESION',
+      'RESPETO',
+      'PRIVACIDAD',
+      'JUSTIFICATIVO',
+      'RESPONSABLE',
+      'CONVIVENCIA',
+    ];
+
+    // Ubicaciones exactas verificadas en cuadrícula 16x16 con múltiples direcciones:
+    // Horizontal normal, horizontal al revés, vertical hacia abajo, vertical hacia arriba, diagonal normal y diagonal al revés
+    const WORD_PLACEMENTS = [
+      { word: 'JUSTIFICATIVO', r: 1, c: 2, dr: 0, dc: 1 },    // Horizontal derecha
+      { word: 'REINCIDENCIA',  r: 14, c: 13, dr: 0, dc: -1 }, // Horizontal al revés
+      { word: 'PRIVACIDAD',    r: 12, c: 0, dr: -1, dc: 0 },  // Vertical hacia arriba
+      { word: 'CONVIVENCIA',   r: 2, c: 15, dr: 1, dc: 0 },   // Vertical hacia abajo
+      { word: 'RESPONSABLE',   r: 3, c: 2, dr: 1, dc: 1 },    // Diagonal descendente
+      { word: 'PROPIEDAD',     r: 12, c: 13, dr: -1, dc: -1 },// Diagonal ascendente al revés
+      { word: 'TARDANZA',      r: 11, c: 3, dr: -1, dc: 1 },  // Diagonal ascendente derecha
+      { word: 'CELULAR',       r: 3, c: 13, dr: 1, dc: -1 },  // Diagonal descendente izquierda
+      { word: 'AGRESION',      r: 15, c: 9, dr: 0, dc: -1 },  // Horizontal al revés
+      { word: 'RESPETO',       r: 0, c: 12, dr: 0, dc: -1 },  // Horizontal al revés
+    ];
+
+    let wsGrid = [];
+    let isDragging = false;
+    let dragStart = null;
+    let dragCurrent = null;
+
+    function buildVerifiedWordSearch() {
+      wsGrid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+
+      WORD_PLACEMENTS.forEach(({ word, r, c, dr, dc }) => {
+        for (let i = 0; i < word.length; i++) {
+          const nr = r + dr * i;
+          const nc = c + dc * i;
+          wsGrid[nr][nc] = word[i];
+        }
+      });
+
+      const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (wsGrid[r][c] === '') {
+            wsGrid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+          }
+        }
+      }
+
+      renderWordSearchBoard();
+      renderWordList();
+    }
+
+    function resetWordSearchBoard() {
+      state.foundWords.clear();
+      dragStart = null;
+      dragCurrent = null;
+      isDragging = false;
+      document.getElementById('ws-counter-badge').textContent = 'Encontradas: 0 / 10';
+      buildVerifiedWordSearch();
+      showToast('🔄 Tablero reiniciado. ¡Busca las 10 palabras!', 'info');
+    }
+
+    function renderWordSearchBoard() {
+      const board = document.getElementById('wordsearch-board');
+      board.innerHTML = '';
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.id = `ws-cell-${r}-${c}`;
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.textContent = wsGrid[r][c];
+          cell.className =
+            'ws-cell w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 bg-white rounded flex items-center justify-center font-bold text-[11px] sm:text-sm text-slate-900 cursor-pointer shadow-xs';
+
+          cell.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleCellPointerDown(r, c);
+          });
+          cell.addEventListener('pointerenter', () => {
+            if (isDragging) handleCellPointerMove(r, c);
+          });
+
+          board.appendChild(cell);
+        }
+      }
+
+      board.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        if (target && target.classList.contains('ws-cell')) {
+          const r = parseInt(target.dataset.r, 10);
+          const c = parseInt(target.dataset.c, 10);
+          handleCellPointerMove(r, c);
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (isDragging) {
+          finishSelection();
+        }
+      });
+    }
+
+    function handleCellPointerDown(r, c) {
+      if (!isDragging && dragStart && (dragStart.r !== r || dragStart.c !== c)) {
+        dragCurrent = { r, c };
+        finishSelection();
+        return;
+      }
+      isDragging = true;
+      dragStart = { r, c };
+      dragCurrent = { r, c };
+      highlightSelectedLine();
+    }
+
+    function handleCellPointerMove(r, c) {
+      if (!isDragging || !dragStart) return;
+      dragCurrent = { r, c };
+      highlightSelectedLine();
+    }
+
+    function getLineCells(start, end) {
+      if (!start || !end) return [];
+      const dr = end.r - start.r;
+      const dc = end.c - start.c;
+      const absR = Math.abs(dr);
+      const absC = Math.abs(dc);
+
+      if (dr !== 0 && dc !== 0 && absR !== absC) {
+        return [start];
+      }
+
+      const steps = Math.max(absR, absC);
+      const stepR = steps === 0 ? 0 : dr / steps;
+      const stepC = steps === 0 ? 0 : dc / steps;
+
+      const cells = [];
+      for (let i = 0; i <= steps; i++) {
+        cells.push({
+          r: start.r + stepR * i,
+          c: start.c + stepC * i,
+        });
+      }
+      return cells;
+    }
+
+    function highlightSelectedLine() {
+      document.querySelectorAll('.ws-cell.selecting').forEach((el) => el.classList.remove('selecting'));
+      const cells = getLineCells(dragStart, dragCurrent);
+      cells.forEach(({ r, c }) => {
+        const el = document.getElementById(`ws-cell-${r}-${c}`);
+        if (el) el.classList.add('selecting');
+      });
+    }
+
+    function finishSelection() {
+      isDragging = false;
+      const cells = getLineCells(dragStart, dragCurrent);
+      document.querySelectorAll('.ws-cell.selecting').forEach((el) => el.classList.remove('selecting'));
+
+      if (cells.length > 1) {
+        const selectedWord = cells.map(({ r, c }) => wsGrid[r][c]).join('');
+        const reversedWord = selectedWord.split('').reverse().join('');
+
+        const matched = TARGET_WORDS.find(
+          (w) => !state.foundWords.has(w) && (w === selectedWord || w === reversedWord)
+        );
+
+        if (matched) {
+          state.foundWords.add(matched);
+          cells.forEach(({ r, c }) => {
+            const el = document.getElementById(`ws-cell-${r}-${c}`);
+            if (el) {
+              el.classList.add('found');
+            }
+          });
+          renderWordList();
+          document.getElementById('ws-counter-badge').textContent = `Encontradas: ${state.foundWords.size} / 10`;
+          showToast(`🎉 ¡Felicitaciones! Encontraste la palabra: ${matched}`, 'success');
+          checkChapter2Progress();
+        }
+        dragStart = null;
+        dragCurrent = null;
+      }
+    }
+
+    function renderWordList() {
+      const ul = document.getElementById('wordsearch-word-list');
+      ul.innerHTML = TARGET_WORDS.map((word, idx) => {
+        const found = state.foundWords.has(word);
+        return `
+          <li class="px-3 py-2 rounded-xl border flex items-center justify-between transition ${
+            found
+              ? 'bg-emerald-100 border-emerald-400 text-emerald-900 line-through opacity-80'
+              : 'bg-white border-slate-200 text-slate-800'
+          }">
+            <span>${idx + 1}. ${word}</span>
+            <span>${found ? '✅' : '🔎'}</span>
+          </li>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // CUESTIONARIO DE OPCIÓN MÚLTIPLE (6 PREGUNTAS EXACTAS EN ESPAÑOL)
+    // =========================================================================
+    const multipleChoiceQuestions = [
+      {
+        num: 1,
+        question: '1. ¿Cuál de estas conductas está considerada falta grave?',
+        options: [
+          'A. Saludar al ingresar al aula.',
+          'B. Deteriorar o ensuciar el mobiliario escolar.',
+          'C. Pedir ayuda a la tutora.',
+        ],
+        correct: 1,
+        feedback: '¡Correcto! Deteriorar, ensuciar o utilizar indebidamente el mobiliario, materiales o instalaciones del colegio es una falta grave.',
+      },
+      {
+        num: 2,
+        question: '2. ¿Cuándo las faltas leves previas se consideran falta grave por reincidencia?',
+        options: [
+          'A. Cuando se cometen tres o más durante el año y están registradas e informadas.',
+          'B. Cuando se comete una sola falta leve.',
+          'C. Cuando el estudiante olvida un cuaderno.',
+        ],
+        correct: 0,
+        feedback: '¡Muy bien! Reincidir en tres o más faltas leves registradas e informadas durante el año escolar constituye falta grave.',
+      },
+      {
+        num: 3,
+        question: '3. ¿Qué ocurre si se usa el celular para fines ajenos al aprendizaje sin autorización?',
+        options: [
+          'A. Es una conducta permitida.',
+          'B. Se considera falta grave.',
+          'C. No tiene ninguna consecuencia.',
+        ],
+        correct: 1,
+        feedback: '¡Exacto! Utilizar celulares u otros dispositivos para fines ajenos al proceso educativo sin autorización del director o docente a cargo es falta grave.',
+      },
+      {
+        num: 4,
+        question: '4. ¿Cuál es una conducta que vulnera la dignidad de otra persona?',
+        options: [
+          'A. Escuchar con atención.',
+          'B. Compartir información privada para humillar.',
+          'C. Ayudar a un compañero.',
+        ],
+        correct: 1,
+        feedback: '¡Correcto! Amenazar, manipular, humillar, despreciar o divulgar información reservada vulnera la dignidad de la persona y es falta grave.',
+      },
+      {
+        num: 5,
+        question: '5. ¿Quién determina las medidas ante una falta grave o muy grave?',
+        options: [
+          'A. Cualquier compañero del aula.',
+          'B. El director de la institución educativa.',
+          'C. El grupo de amigos.',
+        ],
+        correct: 1,
+        feedback: '¡Así es! El director de la institución educativa evalúa cada caso siguiendo el procedimiento correspondiente y escuchando al estudiante.',
+      },
+      {
+        num: 6,
+        question: '6. ¿Cuál es una decisión responsable?',
+        options: [
+          'A. Avisar a un adulto de confianza y no difundir mensajes humillantes.',
+          'B. Compartir el mensaje para que todos se rían.',
+          'C. Dañar el material si estoy molesto.',
+        ],
+        correct: 0,
+        feedback: '¡Excelente! Detenerse, no difundir mensajes ofensivos y avisar a un adulto de confianza demuestra empatía y responsabilidad.',
+      },
+    ];
+
+    function renderMultipleChoice() {
+      const container = document.getElementById('mc-questions-container');
+      container.innerHTML = multipleChoiceQuestions
+        .map(
+          (q) => `
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <p class="font-bold text-slate-900 text-sm sm:text-base mb-3">${q.question}</p>
+            <div class="space-y-2">
+              ${q.options
+                .map(
+                  (opt, idx) => `
+                <button
+                  onclick="selectMultipleChoice(${q.num}, ${idx})"
+                  id="mc-btn-${q.num}-${idx}"
+                  class="w-full text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-500 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer"
+                >
+                  ${opt}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+          <div id="mc-fb-${q.num}" class="hidden p-3 rounded-xl text-xs sm:text-sm font-semibold"></div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function selectMultipleChoice(qNum, chosenIdx) {
+      const q = multipleChoiceQuestions.find((item) => item.num === qNum);
+      const fb = document.getElementById(`mc-fb-${qNum}`);
+
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`mc-btn-${qNum}-${idx}`);
+        btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-500', 'bg-red-50');
+        if (idx === chosenIdx) {
+          if (chosenIdx === q.correct) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+          } else {
+            btn.classList.add('border-red-500', 'bg-red-50', 'text-red-950');
+          }
+        }
+      });
+
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-red-100', 'text-red-900');
+      if (chosenIdx === q.correct) {
+        fb.classList.add('bg-emerald-100', 'text-emerald-900');
+        fb.textContent = `✅ ${q.feedback}`;
+        state.mcAnswered[qNum] = true;
+        document.getElementById('mc-score-badge').textContent = `Respondidas: ${Object.keys(state.mcAnswered).length} / 6`;
+        checkChapter2Progress();
+      } else {
+        fb.classList.add('bg-red-100', 'text-red-900');
+        fb.textContent = '❌ Esa alternativa no es correcta según las normas de convivencia escolar. ¡Inténtalo otra vez!';
+      }
+    }
+
+    function checkChapter2Progress() {
+      const wordsDone = state.foundWords.size === TARGET_WORDS.length;
+      const mcDone = Object.keys(state.mcAnswered).length === multipleChoiceQuestions.length;
+
+      if (wordsDone && mcDone) {
+        document.getElementById('ch2-badge-unlocked').classList.remove('hidden');
+        state.unlockedBadges.ch2 = true;
+        updateBadgesUI();
+        showToast('🏅 ¡Insignia EXPERTO EN CONVIVENCIA Y NORMAS desbloqueada!', 'success');
+      }
+    }
+
+    function completeChapter2AndNext() {
+      if (Object.keys(state.mcAnswered).length === 6) {
+        state.unlockedBadges.ch2 = true;
+        updateBadgesUI();
+      }
+      goToChapter(3);
+    }
+
+    // =========================================================================
+    // 5. CAPÍTULO 3: LISTA DE COMPROMISOS Y COMPROMISO PERSONAL
+    // =========================================================================
+    const commitmentsList = [
+      'Cuidar el mobiliario, los materiales y las instalaciones del colegio.',
+      'Usar el celular u otros dispositivos solamente cuando exista autorización.',
+      'Tratar a todos con respeto y no humillar ni divulgar información privada.',
+      'Evitar empujones, forcejeos y cualquier forma de agresión.',
+      'Ser puntual y honesto.',
+      'No presentar justificativos falsos.',
+      'No participar ni promover retos que pongan en riesgo o humillen a otras personas.',
+      'Pedir ayuda a un adulto de confianza cuando observe una situación que afecte a alguien.',
+    ];
+
+    function renderCommitments() {
+      const container = document.getElementById('commitments-checklist');
+      container.innerHTML = commitmentsList
+        .map(
+          (text, idx) => `
+        <label
+          onclick="toggleCommitment(${idx})"
+          id="commit-card-${idx}"
+          class="flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-sky-400 cursor-pointer transition select-none"
+        >
+          <input type="checkbox" id="commit-chk-${idx}" class="mt-1 w-5 h-5 accent-red-600 rounded cursor-pointer" />
+          <span class="text-sm sm:text-base font-semibold text-slate-800">${text}</span>
+        </label>
+      `
+        )
+        .join('');
+    }
+
+    function toggleCommitment(idx) {
+      setTimeout(() => {
+        const chk = document.getElementById(`commit-chk-${idx}`);
+        const card = document.getElementById(`commit-card-${idx}`);
+        if (chk.checked) {
+          state.checkedCommitments.add(idx);
+          card.classList.remove('border-slate-200', 'bg-slate-50');
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else {
+          state.checkedCommitments.delete(idx);
+          card.classList.remove('border-emerald-500', 'bg-emerald-50');
+          card.classList.add('border-slate-200', 'bg-slate-50');
+        }
+        document.getElementById('commitment-count-badge').textContent = `${state.checkedCommitments.size} / 8 marcados`;
+      }, 10);
+    }
+
+    function saveMyCommitment() {
+      const personalText = document.getElementById('personal-commitment-text').value.trim();
+
+      if (state.checkedCommitments.size === 0) {
+        showToast('☑️ Marca al menos algunos compromisos de la lista superior.', 'warning');
+        return;
+      }
+      if (personalText.length < 8) {
+        showToast('✍️ Escribe tu compromiso personal en el cuadro "A partir de hoy, me comprometo a...".', 'warning');
+        document.getElementById('personal-commitment-text').focus();
+        return;
+      }
+
+      state.commitmentSaved = true;
+      state.unlockedBadges.ch3 = true;
+      updateBadgesUI();
+      document.getElementById('commitment-saved-banner').classList.remove('hidden');
+      showToast('🌟 ¡Compromiso guardado! Insignia ESTUDIANTE COMPROMETIDO desbloqueada.', 'success');
+    }
+
+    function completeChapter3AndNext() {
+      if (state.commitmentSaved) {
+        state.unlockedBadges.ch3 = true;
+        updateBadgesUI();
+      }
+      goToChapter(4);
+    }
+
+    // =========================================================================
+    // 6. CAPÍTULO FINAL: 10 FALTAS GRAVES + DIPLOMA + DESCARGA PNG NATIVA
+    // =========================================================================
+    const tenSeriousMisconducts = [
+      'Deteriorar, ensuciar o utilizar indebidamente el mobiliario, materiales o instalaciones del colegio.',
+      'Cometer tres o más faltas leves registradas e informadas durante el año escolar.',
+      'Utilizar celulares u otros dispositivos para fines ajenos al proceso educativo sin autorización del director o docente a cargo.',
+      'Acumular más de tres tardanzas injustificadas en un bimestre, pese a la comunicación previa al estudiante o su familia.',
+      'Realizar empujones, forcejeos o agresiones psicológicas sin causar lesión.',
+      'Poseer o consumir sustancias prohibidas o dañinas.',
+      'Presentar justificativos simples con firma o contenido falso.',
+      'Amenazar, manipular, humillar, despreciar o divulgar información reservada.',
+      'Incitar a retos o apuestas que pongan en riesgo o humillen a otra persona.',
+      'Realizar actos que afecten la imagen institucional o la de sus integrantes.',
+    ];
+
+    function renderTenRules() {
+      const grid = document.getElementById('ten-rules-grid');
+      grid.innerHTML = tenSeriousMisconducts
+        .map(
+          (rule, idx) => `
+        <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-red-300 transition shadow-xs">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-blue-900 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 shadow">
+            ${idx + 1}
+          </span>
+          <p class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${rule}</p>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function syncDiplomaName(val) {
+      const clean = val.trim() || 'Estudiante de Primero B';
+      state.studentName = clean;
+      document.getElementById('diploma-student-name-display').textContent = clean;
+      document.getElementById('header-student-name').textContent = clean;
+    }
+
+    // Renderizador Canvas HTML5 de Alta Resolución para descargar el Diploma como PNG en Español
+    function downloadDiplomaPNG() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1400;
+      canvas.height = 980;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo blanco
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Degradado sutil institucional
+      const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      bgGrad.addColorStop(0, '#F0F9FF');
+      bgGrad.addColorStop(0.5, '#FFFFFF');
+      bgGrad.addColorStop(1, '#FEF2F2');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+      // Marco exterior Rojo Institucional
+      ctx.strokeStyle = '#B91C1C';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+      // Marco interior Celeste
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
+
+      // Esquinas Doradas
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(28, 28, 70, 14);
+      ctx.fillRect(28, 28, 14, 70);
+      ctx.fillRect(canvas.width - 98, 28, 70, 14);
+      ctx.fillRect(canvas.width - 42, 28, 14, 70);
+      ctx.fillRect(28, canvas.height - 42, 70, 14);
+      ctx.fillRect(28, canvas.height - 98, 14, 70);
+      ctx.fillRect(canvas.width - 98, canvas.height - 42, 70, 14);
+      ctx.fillRect(canvas.width - 42, canvas.height - 98, 14, 70);
+
+      // Encabezado Institucional
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1E3A8A';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('UGEL N.º 05 – SAN JUAN DE LURIGANCHO', canvas.width / 2, 115);
+
+      ctx.fillStyle = '#B91C1C';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText('I.E. N.º 0148 “MAESTRO VÍCTOR RAÚL HAYA DE LA TORRE” – UGEL 05 – SJL', canvas.width / 2, 160);
+
+      // Cinta Título Diploma en Español
+      ctx.fillStyle = '#DC2626';
+      ctx.beginPath();
+      ctx.roundRect(350, 185, 700, 62, 31);
+      ctx.fill();
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 32px sans-serif';
+      ctx.fillText('🏅 DIPLOMA DE RECONOCIMIENTO 🏅', canvas.width / 2, 228);
+
+      // Texto de otorgamiento
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText('SE OTORGA EL PRESENTE DIPLOMA A:', canvas.width / 2, 310);
+
+      // Nombre del estudiante
+      const studentDisplay = state.studentName || 'Estudiante de Primero B';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'italic bold 58px Georgia, serif';
+      ctx.fillText(studentDisplay, canvas.width / 2, 395);
+
+      // Línea dorada bajo el nombre
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(310, 418);
+      ctx.lineTo(1090, 418);
+      ctx.stroke();
+
+      // Párrafo descriptivo centrado en líneas
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '24px sans-serif';
+      const lines = [
+        'Estudiante de Primero B de Secundaria, por haber participado satisfactoriamente',
+        'en el Storybook educativo y demostrar que reconoce las faltas graves,',
+        'comprende sus consecuencias y asume el compromiso de respetar',
+        'las normas de convivencia escolar.',
+      ];
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, canvas.width / 2, 480 + idx * 38);
+      });
+
+      // Lema del proyecto en Español
+      ctx.fillStyle = '#E0F2FE';
+      ctx.beginPath();
+      ctx.roundRect(430, 655, 540, 48, 24);
+      ctx.fill();
+      ctx.fillStyle = '#1E3A8A';
+      ctx.font = 'bold 23px sans-serif';
+      ctx.fillText('⭐ MI COLEGIO, MI RESPONSABILIDAD ⭐', canvas.width / 2, 687);
+
+      // Pie de firmas
+      const dateStr = getFormattedDate();
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 2;
+
+      // Fecha izquierda
+      ctx.beginPath();
+      ctx.moveTo(140, 835);
+      ctx.lineTo(440, 835);
+      ctx.stroke();
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(dateStr, 290, 825);
+      ctx.fillStyle = '#64748B';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('Fecha', 290, 865);
+
+      // Lema central
+      ctx.fillStyle = '#B91C1C';
+      ctx.beginPath();
+      ctx.roundRect(515, 795, 370, 50, 25);
+      ctx.fill();
+      ctx.fillStyle = '#FDE047';
+      ctx.font = 'bold 19px sans-serif';
+      ctx.fillText('“SER EL MEJOR ES LO PRIMERO”', canvas.width / 2, 827);
+
+      // Firma derecha: Rina Vera Palomino
+      ctx.beginPath();
+      ctx.moveTo(940, 835);
+      ctx.lineTo(1260, 835);
+      ctx.stroke();
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 19px sans-serif';
+      ctx.fillText('Docente tutora: Rina Vera Palomino', 1100, 825);
+      ctx.fillStyle = '#64748B';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('Firma', 1100, 865);
+
+      // Descargar imagen
+      const link = document.createElement('a');
+      const safeName = studentDisplay.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]/g, '').trim().replace(/\s+/g, '_');
+      link.download = `Diploma_PrimeroB_${safeName || 'Estudiante'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      showToast('📥 ¡Tu Diploma se ha descargado como imagen PNG!', 'success');
+    }
+
+    // =========================================================================
+    // 7. INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.onload = function () {
+      document.getElementById('diploma-date-text').textContent = getFormattedDate();
+      renderComprehensionBlock(literalQuestions, 'literal-questions-container');
+      renderComprehensionBlock(inferentialQuestions, 'inferential-questions-container');
+      buildVerifiedWordSearch();
+      renderMultipleChoice();
+      renderCommitments();
+      renderTenRules();
+      updateNavPills();
+    };
+  </script>
+</body>
+</html>
